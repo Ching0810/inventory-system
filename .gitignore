@@ -1,0 +1,5 @@
+# OS and editor files. Each of frontend/ and backend/ keeps its own
+# .gitignore, as its generator wrote it.
+.DS_Store
+.idea/
+.vscode/

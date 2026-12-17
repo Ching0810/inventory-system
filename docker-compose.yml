@@ -1,0 +1,33 @@
+# PostgreSQL for local development.
+#
+#   docker compose up -d
+#
+# On its first start, with an empty volume, Postgres runs the SQL files in
+# DB/ in name order: schema, then procedures, then seed data. To run them
+# again from scratch, drop the volume:
+#
+#   docker compose down -v && docker compose up -d
+#
+# Published on 5433, not 5432, so it can sit beside another local Postgres.
+services:
+  postgres:
+    image: postgres:16
+    container_name: inventory-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: inventory
+      POSTGRES_PASSWORD: inventory
+      POSTGRES_DB: inventory
+    ports:
+      - '5433:5432'
+    volumes:
+      - inventory-pgdata:/var/lib/postgresql/data
+      - ./DB:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U inventory -d inventory']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  inventory-pgdata:
