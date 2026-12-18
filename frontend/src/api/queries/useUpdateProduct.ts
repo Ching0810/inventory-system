@@ -1,0 +1,18 @@
+import { useMutation, useQueryClient } from '@tanstack/vue-query'
+
+import { isApiError } from '@/api/http'
+import { type ProductInput, updateProduct } from '@/api/products'
+import { productKeys } from '@/api/queries/query-keys'
+
+export function useUpdateProduct() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, input }: { id: number; input: ProductInput }) => updateProduct(id, input),
+    // On a 404 too: the product was deleted meanwhile, and should leave the list.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: productKeys.all }),
+    meta: {
+      errorMessage: (error) =>
+        isApiError(error, 404) ? '商品不存在或已被刪除' : '更新商品失敗，請稍後再試',
+    },
+  })
+}

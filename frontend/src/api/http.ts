@@ -13,6 +13,10 @@ export class ApiError extends Error {
   }
 }
 
+/** Whether `error` is the backend answering with `status`, e.g. 404 for a product since deleted. */
+export const isApiError = (error: unknown, status: number) =>
+  error instanceof ApiError && error.status === status
+
 interface ProblemDetail {
   detail?: string
 }

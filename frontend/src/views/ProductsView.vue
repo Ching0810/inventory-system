@@ -14,8 +14,10 @@ import {
 } from 'element-plus'
 import { reactive, ref } from 'vue'
 
-import type { ProductFilter } from '@/api/products'
+import type { Product, ProductFilter } from '@/api/products'
 import { useProductList } from '@/api/queries/useProductList'
+import DeleteDialog from '@/components/product/DeleteDialog.vue'
+import FormDialog from '@/components/product/FormDialog.vue'
 import StockStatusTag from '@/components/StockStatusTag.vue'
 import { STOCK_STATUS_LABEL } from '@/constants/stock-status'
 
@@ -38,6 +40,31 @@ const search = () => {
 const resetFilter = () => {
   Object.assign(filter, EMPTY_FILTER)
   search()
+}
+
+// Element Plus types a column slot's row loosely, not by the table's data.
+const productOf = (row: unknown) => row as Product
+
+// The dialogs: this page decides when each opens and for which product.
+// The product is kept after closing, so the text doesn't blank while the
+// dialog fades out.
+const formDialog = reactive<{ open: boolean; product: Product | null }>({
+  open: false,
+  product: null,
+})
+const deleteDialog = reactive<{ open: boolean; product: Product | null }>({
+  open: false,
+  product: null,
+})
+
+const openFormDialog = (product: Product | null) => {
+  formDialog.product = product
+  formDialog.open = true
+}
+
+const openDeleteDialog = (product: Product) => {
+  deleteDialog.product = product
+  deleteDialog.open = true
 }
 </script>
 
@@ -66,6 +93,10 @@ const resetFilter = () => {
       </ElFormItem>
     </ElForm>
 
+    <div class="toolbar">
+      <ElButton type="primary" @click="openFormDialog(null)">新增商品</ElButton>
+    </div>
+
     <ElTable v-loading="isFetching" :data="products ?? []" row-key="id" border>
       <ElTableColumn prop="id" label="編號" width="80" align="right" />
       <ElTableColumn prop="name" label="商品名稱" min-width="160" />
@@ -77,12 +108,25 @@ const resetFilter = () => {
           <StockStatusTag :status="row.stockStatus" />
         </template>
       </ElTableColumn>
+      <ElTableColumn label="操作" width="140" align="center">
+        <template #default="{ row }">
+          <ElButton link type="primary" @click="openFormDialog(productOf(row))">編輯</ElButton>
+          <ElButton link type="danger" @click="openDeleteDialog(productOf(row))">刪除</ElButton>
+        </template>
+      </ElTableColumn>
     </ElTable>
   </ElCard>
+
+  <FormDialog v-model:open="formDialog.open" :product="formDialog.product" />
+  <DeleteDialog v-model:open="deleteDialog.open" :product="deleteDialog.product" />
 </template>
 
 <style scoped>
 .status-select {
   width: 140px;
+}
+
+.toolbar {
+  margin-bottom: 12px;
 }
 </style>
