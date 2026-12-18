@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
 import { hashKey } from '@tanstack/vue-query'
 import {
   ElButton,
@@ -13,6 +12,7 @@ import {
   ElTableColumn,
   vLoading,
 } from 'element-plus'
+import { reactive, ref } from 'vue'
 
 import type { ProductFilter } from '@/api/products'
 import { useProductList } from '@/api/queries/useProductList'
