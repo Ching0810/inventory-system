@@ -15,4 +15,11 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    // The page calls /api on its own origin; the dev server forwards it to
+    // the backend, so the browser sees one origin and the backend needs no CORS.
+    proxy: {
+      '/api': 'http://localhost:8080',
+    },
+  },
 })
