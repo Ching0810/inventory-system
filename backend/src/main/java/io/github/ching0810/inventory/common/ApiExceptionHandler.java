@@ -39,6 +39,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
         if ("IV409".equals(sqlState)) {
             return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Insufficient stock");
         }
+        if ("IV410".equals(sqlState)) {
+            return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Stock limit exceeded");
+        }
         log.error("Database error", ex);
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error");
     }

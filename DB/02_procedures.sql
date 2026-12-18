@@ -9,6 +9,7 @@
 --   IV400  invalid input, e.g. a quantity of 0       -> 400
 --   IV404  no such product, or it was deleted         -> 404
 --   IV409  not enough stock to take out               -> 409
+--   IV410  stock in would take the stock over 1000   -> 409
 
 -- A LIKE pattern matching `term` anywhere, case aside, with its own % and _
 -- taken literally: searching for "50%" finds "50%", not every name with "50".
@@ -111,25 +112,43 @@ BEGIN
 END;
 $$;
 
--- Stock in: adds to the stock and records it, in the caller's transaction,
--- so the two happen together or not at all.
+-- Stock in: refused when the stock would go over 1000, the most a product
+-- may hold; otherwise adds to the stock and records it, in the caller's
+-- transaction, so the two happen together or not at all.
 --
--- No SELECT ... FOR UPDATE: adding can't fail for want of stock, and the
--- UPDATE itself locks the row, so two stock-ins at once add up correctly.
+-- FOR UPDATE locks the product's row before the stock is read, as in
+-- sp_stock_out: two stock-ins at once can't both pass the check on the same
+-- stock and together go over the limit.
 CREATE PROCEDURE sp_stock_in(p_id BIGINT, p_quantity INT)
 LANGUAGE plpgsql AS $$
+DECLARE
+    c_max_stock CONSTANT INT := 1000;
+    v_quantity  INT;
 BEGIN
     IF p_quantity IS NULL OR p_quantity <= 0 THEN
         RAISE EXCEPTION 'Quantity must be positive' USING ERRCODE = 'IV400';
     END IF;
 
-    UPDATE product
-    SET quantity = quantity + p_quantity
-    WHERE id = p_id AND deleted_at IS NULL;
+    SELECT quantity INTO v_quantity
+    FROM product
+    WHERE id = p_id AND deleted_at IS NULL
+    FOR UPDATE;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'Product % not found', p_id USING ERRCODE = 'IV404';
     END IF;
+
+    -- Compared as a difference: a quantity near the INT maximum would
+    -- overflow the sum into a bare database error.
+    IF p_quantity > c_max_stock - v_quantity THEN
+        RAISE EXCEPTION 'Stock limit exceeded: % in stock, % to add, at most %',
+            v_quantity, p_quantity, c_max_stock
+            USING ERRCODE = 'IV410';
+    END IF;
+
+    UPDATE product
+    SET quantity = quantity + p_quantity
+    WHERE id = p_id;
 
     INSERT INTO stock_transaction (product_id, type, quantity)
     VALUES (p_id, 'IN', p_quantity);
