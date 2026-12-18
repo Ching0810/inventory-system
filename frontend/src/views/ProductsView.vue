@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
+import { hashKey } from '@tanstack/vue-query'
 import {
   ElButton,
   ElCard,
   ElForm,
   ElFormItem,
   ElInput,
-  ElMessage,
   ElOption,
   ElSelect,
   ElTable,
@@ -14,46 +14,36 @@ import {
   vLoading,
 } from 'element-plus'
 
-import { listProducts, type Product, type ProductFilter } from '@/api/products'
+import type { ProductFilter } from '@/api/products'
+import { useProductList } from '@/api/queries/useProductList'
 import StockStatusTag from '@/components/StockStatusTag.vue'
 import { STOCK_STATUS_LABEL } from '@/constants/stock-status'
 
-const filter = reactive<Required<ProductFilter>>({ name: '', category: '', status: '' })
-const products = ref<Product[]>([])
-const loading = ref(false)
+const EMPTY_FILTER: Required<ProductFilter> = { name: '', category: '', status: '' }
 
-// The search in flight: a newer search, or leaving the page, cancels it, so
-// a slow answer to an older search can't overwrite a newer one.
-let inFlight: AbortController | undefined
+// What the inputs hold, and what was last searched for: typing alone doesn't search.
+const filter = reactive({ ...EMPTY_FILTER })
+const appliedFilter = ref({ ...EMPTY_FILTER })
 
-const loadProducts = async () => {
-  inFlight?.abort()
-  const current = new AbortController()
-  inFlight = current
-  loading.value = true
-  try {
-    products.value = await listProducts(filter, current.signal)
-  } catch (error) {
-    if (current.signal.aborted) return
-    console.error(error)
-    ElMessage.error('商品清單載入失敗，請稍後再試')
-  } finally {
-    if (inFlight === current) loading.value = false
-  }
+const { data: products, isFetching, refetch } = useProductList(appliedFilter)
+
+const search = () => {
+  const next = { ...filter }
+  // The same search again is the same query, which wouldn't fetch: fetch it
+  // anew, as searching again means wanting the latest stock.
+  if (hashKey([next]) === hashKey([appliedFilter.value])) return refetch()
+  appliedFilter.value = next
 }
 
 const resetFilter = () => {
-  Object.assign(filter, { name: '', category: '', status: '' })
-  loadProducts()
+  Object.assign(filter, EMPTY_FILTER)
+  search()
 }
-
-onMounted(loadProducts)
-onBeforeUnmount(() => inFlight?.abort())
 </script>
 
 <template>
   <ElCard shadow="never">
-    <ElForm inline @submit.prevent="loadProducts">
+    <ElForm inline @submit.prevent="search">
       <ElFormItem label="商品名稱">
         <ElInput v-model="filter.name" placeholder="輸入部分名稱" clearable />
       </ElFormItem>
@@ -76,7 +66,7 @@ onBeforeUnmount(() => inFlight?.abort())
       </ElFormItem>
     </ElForm>
 
-    <ElTable v-loading="loading" :data="products" row-key="id" border>
+    <ElTable v-loading="isFetching" :data="products ?? []" row-key="id" border>
       <ElTableColumn prop="id" label="編號" width="80" align="right" />
       <ElTableColumn prop="name" label="商品名稱" min-width="160" />
       <ElTableColumn prop="category" label="分類" min-width="120" />
