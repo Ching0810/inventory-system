@@ -16,8 +16,10 @@ import { reactive, ref } from 'vue'
 
 import type { Product, ProductFilter } from '@/api/products'
 import { useProductList } from '@/api/queries/useProductList'
+import LoadError from '@/components/LoadError.vue'
 import DeleteDialog from '@/components/product/DeleteDialog.vue'
 import FormDialog from '@/components/product/FormDialog.vue'
+import TableSkeleton from '@/components/product/TableSkeleton.vue'
 import StockStatusTag from '@/components/StockStatusTag.vue'
 import { STOCK_STATUS_LABEL } from '@/constants/stock-status'
 
@@ -27,7 +29,7 @@ const EMPTY_FILTER: Required<ProductFilter> = { name: '', category: '', status: 
 const filter = reactive({ ...EMPTY_FILTER })
 const appliedFilter = ref({ ...EMPTY_FILTER })
 
-const { data: products, isFetching, refetch } = useProductList(appliedFilter)
+const { data: products, isError, isFetching, refetch } = useProductList(appliedFilter)
 
 const search = () => {
   const next = { ...filter }
@@ -97,7 +99,13 @@ const openDeleteDialog = (product: Product) => {
       <ElButton type="primary" @click="openFormDialog(null)">新增商品</ElButton>
     </div>
 
-    <ElTable v-loading="isFetching" :data="products ?? []" row-key="id" border>
+    <!-- A failed load shows the error rather than an empty table, which would
+         read as "no products". -->
+    <LoadError v-if="isError && !isFetching" @retry="refetch()" />
+    <!-- Nothing to show yet: the first load, or a retry when no list has
+         loaded before. Otherwise the last list stays, masked, while loading. -->
+    <TableSkeleton v-else-if="!products" />
+    <ElTable v-else v-loading="isFetching" :data="products" row-key="id" border>
       <ElTableColumn prop="id" label="編號" width="80" align="right" />
       <ElTableColumn prop="name" label="商品名稱" min-width="160" />
       <ElTableColumn prop="category" label="分類" min-width="120" />

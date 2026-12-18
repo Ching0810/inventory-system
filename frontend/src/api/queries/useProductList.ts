@@ -16,6 +16,7 @@ export function useProductList(filter: MaybeRefOrGetter<ProductFilter>) {
     queryFn: ({ signal }) => listProducts(toValue(filter), signal),
     // Keeps the last rows on screen while a new search loads.
     placeholderData: keepPreviousData,
-    meta: { errorMessage: '商品清單載入失敗，請稍後再試' },
+    // No meta.errorMessage: the page shows the failure in place of the list,
+    // and a message on top would say it twice. The query client still logs it.
   })
 }
