@@ -2,6 +2,7 @@
 import { ElButton, ElDialog, ElMessage, vLoading } from 'element-plus'
 import { ref } from 'vue'
 
+import { isApiError } from '@/api/http'
 import type { Product } from '@/api/products'
 import { useDeleteProduct } from '@/api/queries/useDeleteProduct'
 
@@ -23,8 +24,11 @@ const confirmDelete = async () => {
     await deleteProduct.mutateAsync(props.product.id)
     ElMessage.success('已刪除商品')
     open.value = false
-  } catch {
-    // The query client has already logged the failure and told the user.
+  } catch (error) {
+    // The query client has already logged the failure and told the user. A
+    // 404 means the product is already gone, so there is nothing to retry;
+    // on any other failure the dialog stays open to try again.
+    if (isApiError(error, 404)) open.value = false
   } finally {
     deleting.value = false
   }

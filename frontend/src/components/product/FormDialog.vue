@@ -13,6 +13,7 @@ import {
 } from 'element-plus'
 import { reactive, ref, useTemplateRef } from 'vue'
 
+import { isApiError } from '@/api/http'
 import type { Product, ProductInput } from '@/api/products'
 import { useCreateProduct } from '@/api/queries/useCreateProduct'
 import { useUpdateProduct } from '@/api/queries/useUpdateProduct'
@@ -76,9 +77,12 @@ const submit = async () => {
     })
     ElMessage.success(message)
     open.value = false
-  } catch {
-    // The query client has already logged the failure and told the user; the
-    // dialog stays open with what they typed, to try again.
+  } catch (error) {
+    // The query client has already logged the failure and told the user. A
+    // 404 means the product was deleted meanwhile, so saving again can't
+    // work; on any other failure the dialog stays open with what they typed,
+    // to try again.
+    if (isApiError(error, 404)) open.value = false
   } finally {
     submitting.value = false
   }
