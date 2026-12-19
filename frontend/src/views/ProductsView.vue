@@ -61,9 +61,11 @@ const chosenProduct = () => actionDrawer.product as Product
 </script>
 
 <template>
-  <ElCard shadow="never" class="list">
+  <ElCard shadow="never" class="filter">
     <FilterForm @search="search" />
+  </ElCard>
 
+  <ElCard shadow="never" class="list">
     <ListTable
       :products="products"
       :fetching="isFetching"
@@ -104,6 +106,10 @@ const chosenProduct = () => actionDrawer.product as Product
 </template>
 
 <style scoped>
+.filter {
+  margin-bottom: 16px;
+}
+
 /* Room below the list, so the add button never covers its last row. */
 .list {
   margin-bottom: 72px;
