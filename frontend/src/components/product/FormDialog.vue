@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   ElButton,
-  ElDialog,
   ElForm,
   ElFormItem,
   ElInput,
@@ -16,6 +15,7 @@ import { reactive, ref, useTemplateRef } from 'vue'
 import type { Product, ProductInput } from '@/api/products'
 import { useCreateProduct } from '@/api/queries/useCreateProduct'
 import { useUpdateProduct } from '@/api/queries/useUpdateProduct'
+import ResponsiveDialog from '@/components/ui/ResponsiveDialog.vue'
 import { isApiError } from '@/lib/core/http'
 import { PRODUCT_LIMITS } from '@/lib/domain/product/constants'
 
@@ -90,10 +90,10 @@ const submit = async () => {
 </script>
 
 <template>
-  <ElDialog
-    v-model="open"
+  <ResponsiveDialog
+    v-model:open="open"
     :title="product ? '編輯商品' : '新增商品'"
-    width="min(480px, calc(100vw - 32px))"
+    width="480px"
     @open="fillForm"
     @closed="formRef?.clearValidate()"
   >
@@ -130,5 +130,5 @@ const submit = async () => {
       <ElButton @click="open = false">取消</ElButton>
       <ElButton type="primary" @click="submit">儲存</ElButton>
     </template>
-  </ElDialog>
+  </ResponsiveDialog>
 </template>

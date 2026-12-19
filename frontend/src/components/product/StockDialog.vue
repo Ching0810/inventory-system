@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import {
   ElButton,
-  ElDialog,
   ElForm,
   ElFormItem,
   ElInputNumber,
@@ -15,6 +14,7 @@ import { computed, reactive, ref, useTemplateRef } from 'vue'
 import type { Product } from '@/api/products'
 import { useStockIn } from '@/api/queries/useStockIn'
 import { useStockOut } from '@/api/queries/useStockOut'
+import ResponsiveDialog from '@/components/ui/ResponsiveDialog.vue'
 import { isApiError } from '@/lib/core/http'
 import { PRODUCT_LIMITS } from '@/lib/domain/product/constants'
 import type { StockTransactionType } from '@/lib/domain/stock/types'
@@ -72,10 +72,10 @@ const submit = async () => {
 </script>
 
 <template>
-  <ElDialog
-    v-model="open"
+  <ResponsiveDialog
+    v-model:open="open"
     :title="label.title"
-    width="min(420px, calc(100vw - 32px))"
+    width="420px"
     @open="form.quantity = undefined"
     @closed="formRef?.clearValidate()"
   >
@@ -104,5 +104,5 @@ const submit = async () => {
       <ElButton @click="open = false">取消</ElButton>
       <ElButton type="primary" @click="submit">確定</ElButton>
     </template>
-  </ElDialog>
+  </ResponsiveDialog>
 </template>

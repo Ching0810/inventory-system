@@ -5,6 +5,7 @@ import { reactive, ref } from 'vue'
 
 import type { Product, ProductFilter } from '@/api/products'
 import { useProductList } from '@/api/queries/useProductList'
+import ActionDrawer from '@/components/product/ActionDrawer.vue'
 import DeleteDialog from '@/components/product/DeleteDialog.vue'
 import FilterForm from '@/components/product/FilterForm.vue'
 import FormDialog from '@/components/product/FormDialog.vue'
@@ -30,6 +31,8 @@ const search = (filter: ProductFilter) => {
 // dialog fades out.
 const formDialog = reactive({ open: false, product: null as Product | null })
 const deleteDialog = reactive({ open: false, product: null as Product | null })
+// On a phone, the drawer a tapped row opens, to choose what to do with it.
+const actionDrawer = reactive({ open: false, product: null as Product | null })
 const stockDialog = reactive({
   open: false,
   type: 'IN' as StockTransactionType,
@@ -47,6 +50,13 @@ const openDeleteDialog = (product: Product) => {
 const openStockDialog = (product: Product, type: StockTransactionType) => {
   Object.assign(stockDialog, { open: true, product, type })
 }
+
+const openActionDrawer = (product: Product) => {
+  Object.assign(actionDrawer, { open: true, product })
+}
+
+// The action drawer closes itself; it only says what was chosen, for its product.
+const chosenProduct = () => actionDrawer.product as Product
 </script>
 
 <template>
@@ -62,12 +72,20 @@ const openStockDialog = (product: Product, type: StockTransactionType) => {
       :fetching="isFetching"
       :failed="isError"
       @retry="refetch()"
+      @select="openActionDrawer"
       @stock="openStockDialog"
       @edit="openFormDialog"
       @delete="openDeleteDialog"
     />
   </ElCard>
 
+  <ActionDrawer
+    v-model:open="actionDrawer.open"
+    :product="actionDrawer.product"
+    @stock="(type) => openStockDialog(chosenProduct(), type)"
+    @edit="openFormDialog(chosenProduct())"
+    @delete="openDeleteDialog(chosenProduct())"
+  />
   <FormDialog v-model:open="formDialog.open" :product="formDialog.product" />
   <DeleteDialog v-model:open="deleteDialog.open" :product="deleteDialog.product" />
   <StockDialog

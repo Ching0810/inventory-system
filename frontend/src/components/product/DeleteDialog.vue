@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ElButton, ElDialog, ElMessage, vLoading } from 'element-plus'
+import { ElButton, ElMessage, vLoading } from 'element-plus'
 import { ref } from 'vue'
 
 import type { Product } from '@/api/products'
 import { useDeleteProduct } from '@/api/queries/useDeleteProduct'
+import ResponsiveDialog from '@/components/ui/ResponsiveDialog.vue'
 import { isApiError } from '@/lib/core/http'
 
 // The product to delete; null only while the dialog is closed.
@@ -36,7 +37,7 @@ const confirmDelete = async () => {
 </script>
 
 <template>
-  <ElDialog v-model="open" title="刪除商品" width="min(420px, calc(100vw - 32px))">
+  <ResponsiveDialog v-model:open="open" title="刪除商品" width="420px">
     <p v-loading="deleting" class="message">
       確定要刪除「{{ product?.name }}」嗎？刪除後商品不會出現在清單中，異動紀錄仍會保留。
     </p>
@@ -45,7 +46,7 @@ const confirmDelete = async () => {
       <ElButton @click="open = false">取消</ElButton>
       <ElButton type="danger" @click="confirmDelete">刪除</ElButton>
     </template>
-  </ElDialog>
+  </ResponsiveDialog>
 </template>
 
 <style scoped>
