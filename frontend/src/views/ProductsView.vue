@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Plus } from '@element-plus/icons-vue'
-import { hashKey } from '@tanstack/vue-query'
 import { ElButton, ElCard } from 'element-plus'
 import { reactive, ref } from 'vue'
 
@@ -20,10 +19,8 @@ const appliedFilter = ref<ProductFilter>({ ...EMPTY_PRODUCT_FILTER })
 
 const { data: products, isError, isFetching, refetch } = useProductList(appliedFilter)
 
+// The same filter again is the same query: it doesn't fetch again.
 const search = (filter: ProductFilter) => {
-  // The same search again is the same query, which wouldn't fetch: fetch it
-  // anew, as searching again means wanting the latest stock.
-  if (hashKey([filter]) === hashKey([appliedFilter.value])) return refetch()
   appliedFilter.value = filter
 }
 
