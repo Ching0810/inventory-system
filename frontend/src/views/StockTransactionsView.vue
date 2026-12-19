@@ -6,7 +6,7 @@ import { useStockTransactionList } from '@/api/queries/useStockTransactionList'
 import type { StockTransaction } from '@/api/stock'
 import LoadError from '@/components/ui/LoadError.vue'
 import TableSkeleton from '@/components/ui/TableSkeleton.vue'
-import { useIsMobile } from '@/composables/useIsMobile'
+import { useIsMobile } from '@/hooks/useIsMobile'
 import { STOCK_TRANSACTION_TYPE_LABEL } from '@/lib/domain/stock/constants'
 import { formatTransactionTime } from '@/lib/domain/stock/formatter'
 

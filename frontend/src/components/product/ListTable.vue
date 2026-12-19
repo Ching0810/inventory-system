@@ -6,7 +6,7 @@ import type { Product } from '@/api/products'
 import StatusTag from '@/components/product/StatusTag.vue'
 import LoadError from '@/components/ui/LoadError.vue'
 import TableSkeleton from '@/components/ui/TableSkeleton.vue'
-import { useIsMobile } from '@/composables/useIsMobile'
+import { useIsMobile } from '@/hooks/useIsMobile'
 import type { StockTransactionType } from '@/lib/domain/stock/types'
 
 // The list as the query holds it: undefined until one has loaded.

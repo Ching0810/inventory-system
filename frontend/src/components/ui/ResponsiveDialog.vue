@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElDialog, ElDrawer } from 'element-plus'
 
-import { useIsMobile } from '@/composables/useIsMobile'
+import { useIsMobile } from '@/hooks/useIsMobile'
 
 // A dialog on a wide screen; on a phone, a drawer from the bottom, as tall
 // as its content. `width` is the dialog's: never wider than the screen.
