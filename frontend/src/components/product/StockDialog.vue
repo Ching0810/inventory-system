@@ -75,7 +75,7 @@ const submit = async () => {
   <ElDialog
     v-model="open"
     :title="label.title"
-    width="420px"
+    width="min(420px, calc(100vw - 32px))"
     @open="form.quantity = undefined"
     @closed="formRef?.clearValidate()"
   >

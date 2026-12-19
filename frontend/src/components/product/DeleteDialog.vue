@@ -36,7 +36,7 @@ const confirmDelete = async () => {
 </script>
 
 <template>
-  <ElDialog v-model="open" title="刪除商品" width="420px">
+  <ElDialog v-model="open" title="刪除商品" width="min(420px, calc(100vw - 32px))">
     <p v-loading="deleting" class="message">
       確定要刪除「{{ product?.name }}」嗎？刪除後商品不會出現在清單中，異動紀錄仍會保留。
     </p>

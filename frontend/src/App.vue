@@ -18,7 +18,7 @@ const route = useRoute()
           <ElMenuItem index="/stock-transactions">庫存異動紀錄</ElMenuItem>
         </ElMenu>
       </ElHeader>
-      <ElMain>
+      <ElMain class="main">
         <RouterView />
       </ElMain>
     </ElContainer>
@@ -54,5 +54,29 @@ body {
 .nav {
   height: 100%;
   border-bottom: none;
+}
+
+/* A phone is too narrow for the title and the menu side by side. */
+@media (max-width: 767px) {
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+    height: auto;
+    padding-top: 12px;
+  }
+
+  .title {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .nav {
+    height: 48px;
+  }
+
+  /* Less space around the page, so the tables get more of the screen. */
+  .main {
+    padding: 12px;
+  }
 }
 </style>

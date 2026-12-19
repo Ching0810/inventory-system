@@ -93,7 +93,7 @@ const submit = async () => {
   <ElDialog
     v-model="open"
     :title="product ? '編輯商品' : '新增商品'"
-    width="480px"
+    width="min(480px, calc(100vw - 32px))"
     @open="fillForm"
     @closed="formRef?.clearValidate()"
   >

@@ -29,6 +29,9 @@ const SKELETON_ROW_COUNT = 5
 <style scoped>
 .skeleton {
   border: 1px solid var(--el-border-color-lighter);
+  /* Its columns keep the table's minimum widths: on a narrow screen it
+     scrolls sideways, as the table does, rather than widening the page. */
+  overflow-x: auto;
 }
 
 .row {
