@@ -29,7 +29,7 @@ const COLUMNS = ['id', 'name', 'category', 'quantity', 'safetyStock', 'status', 
    their min-width, as ElTable does. */
 .row {
   display: grid;
-  grid-template-columns: 80px minmax(160px, 4fr) minmax(120px, 3fr) 110px 110px 120px 140px;
+  grid-template-columns: 80px minmax(160px, 4fr) minmax(120px, 3fr) 110px 110px 120px 220px;
 }
 
 .row + .row {

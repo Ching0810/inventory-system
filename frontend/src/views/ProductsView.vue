@@ -12,13 +12,15 @@ import {
   ElTableColumn,
   vLoading,
 } from 'element-plus'
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 
 import type { Product, ProductFilter } from '@/api/products'
 import { useProductList } from '@/api/queries/useProductList'
+import type { StockTransactionType } from '@/api/stock'
 import LoadError from '@/components/LoadError.vue'
 import DeleteDialog from '@/components/product/DeleteDialog.vue'
 import FormDialog from '@/components/product/FormDialog.vue'
+import StockDialog from '@/components/product/StockDialog.vue'
 import TableSkeleton from '@/components/product/TableSkeleton.vue'
 import StockStatusTag from '@/components/StockStatusTag.vue'
 import { STOCK_STATUS_LABEL } from '@/constants/stock-status'
@@ -68,6 +70,26 @@ const openDeleteDialog = (product: Product) => {
   deleteDialog.product = product
   deleteDialog.open = true
 }
+
+const stockDialog = reactive<{
+  open: boolean
+  type: StockTransactionType
+  product: Product | null
+}>({ open: false, type: 'IN', product: null })
+
+const openStockDialog = (product: Product, type: StockTransactionType) => {
+  stockDialog.product = product
+  stockDialog.type = type
+  stockDialog.open = true
+}
+
+// The stock dialog checks quantities against the product's stock: it gets
+// the row as the list holds it now, so a list fetched again (after a refused
+// movement, say) gives it the new stock. The row as opened stands in if the
+// product has left the list.
+const stockProduct = computed(
+  () => products.value?.find(({ id }) => id === stockDialog.product?.id) ?? stockDialog.product,
+)
 </script>
 
 <template>
@@ -116,8 +138,14 @@ const openDeleteDialog = (product: Product) => {
           <StockStatusTag :status="row.stockStatus" />
         </template>
       </ElTableColumn>
-      <ElTableColumn label="操作" width="140" align="center">
+      <ElTableColumn label="操作" width="220" align="center">
         <template #default="{ row }">
+          <ElButton link type="primary" @click="openStockDialog(productOf(row), 'IN')"
+            >入庫</ElButton
+          >
+          <ElButton link type="primary" @click="openStockDialog(productOf(row), 'OUT')"
+            >出庫</ElButton
+          >
           <ElButton link type="primary" @click="openFormDialog(productOf(row))">編輯</ElButton>
           <ElButton link type="danger" @click="openDeleteDialog(productOf(row))">刪除</ElButton>
         </template>
@@ -127,6 +155,7 @@ const openDeleteDialog = (product: Product) => {
 
   <FormDialog v-model:open="formDialog.open" :product="formDialog.product" />
   <DeleteDialog v-model:open="deleteDialog.open" :product="deleteDialog.product" />
+  <StockDialog v-model:open="stockDialog.open" :type="stockDialog.type" :product="stockProduct" />
 </template>
 
 <style scoped>
