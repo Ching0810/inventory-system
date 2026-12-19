@@ -1,4 +1,4 @@
-import type { StockStatus } from '@/api/products'
+import type { StockStatus } from '@/lib/domain/stock/types'
 
 /** How each stock status reads on screen: the status filter and the status tag. */
 export const STOCK_STATUS_LABEL: Record<StockStatus, string> = {

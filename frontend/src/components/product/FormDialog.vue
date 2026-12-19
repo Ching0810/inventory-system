@@ -13,11 +13,11 @@ import {
 } from 'element-plus'
 import { reactive, ref, useTemplateRef } from 'vue'
 
-import { isApiError } from '@/api/http'
 import type { Product, ProductInput } from '@/api/products'
 import { useCreateProduct } from '@/api/queries/useCreateProduct'
 import { useUpdateProduct } from '@/api/queries/useUpdateProduct'
-import { PRODUCT_LIMITS } from '@/constants/product'
+import { isApiError } from '@/lib/core/http'
+import { PRODUCT_LIMITS } from '@/lib/domain/product/constants'
 
 // The product to edit, or null to create one.
 const props = defineProps<{ product: Product | null }>()

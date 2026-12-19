@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 
-import { isApiError } from '@/api/http'
 import { productKeys } from '@/api/queries/query-keys'
 import { stockOut } from '@/api/stock'
+import { isApiError } from '@/lib/core/http'
 
 export function useStockOut() {
   const queryClient = useQueryClient()

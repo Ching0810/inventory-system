@@ -2,9 +2,9 @@
 import { ElButton, ElDialog, ElMessage, vLoading } from 'element-plus'
 import { ref } from 'vue'
 
-import { isApiError } from '@/api/http'
 import type { Product } from '@/api/products'
 import { useDeleteProduct } from '@/api/queries/useDeleteProduct'
+import { isApiError } from '@/lib/core/http'
 
 // The product to delete; null only while the dialog is closed.
 const props = defineProps<{ product: Product | null }>()

@@ -1,7 +1,5 @@
-import { request } from '@/api/http'
-
-/** As the backend computes it: 0 is out of stock, at or below the safety stock is low. */
-export type StockStatus = 'NORMAL' | 'LOW' | 'OUT_OF_STOCK'
+import { request } from '@/lib/core/http'
+import type { StockStatus } from '@/lib/domain/stock/types'
 
 export interface Product {
   id: number

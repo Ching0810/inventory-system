@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 
-import { isApiError } from '@/api/http'
 import { type ProductInput, updateProduct } from '@/api/products'
 import { productKeys } from '@/api/queries/query-keys'
+import { isApiError } from '@/lib/core/http'
 
 export function useUpdateProduct() {
   const queryClient = useQueryClient()

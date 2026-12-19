@@ -2,10 +2,10 @@
 import { ElButton, ElTable, ElTableColumn, vLoading } from 'element-plus'
 
 import type { Product } from '@/api/products'
-import type { StockTransactionType } from '@/api/stock'
 import StatusTag from '@/components/product/StatusTag.vue'
 import TableSkeleton from '@/components/product/TableSkeleton.vue'
 import LoadError from '@/components/ui/LoadError.vue'
+import type { StockTransactionType } from '@/lib/domain/stock/types'
 
 // The list as the query holds it: undefined until one has loaded.
 defineProps<{ products: Product[] | undefined; fetching: boolean; failed: boolean }>()

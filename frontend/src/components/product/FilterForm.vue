@@ -3,8 +3,8 @@ import { ElButton, ElForm, ElFormItem, ElInput, ElOption, ElSelect } from 'eleme
 import { reactive } from 'vue'
 
 import type { ProductFilter } from '@/api/products'
-import { EMPTY_PRODUCT_FILTER } from '@/constants/product'
-import { STOCK_STATUS_LABEL } from '@/constants/stock-status'
+import { EMPTY_PRODUCT_FILTER } from '@/lib/domain/product/constants'
+import { STOCK_STATUS_LABEL } from '@/lib/domain/stock/constants'
 
 // What the inputs hold: typing alone doesn't search, 查詢 and 重設 do.
 const emit = defineEmits<{ search: [filter: Required<ProductFilter>] }>()

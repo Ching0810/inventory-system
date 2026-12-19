@@ -5,13 +5,13 @@ import { computed, reactive, ref } from 'vue'
 
 import type { Product, ProductFilter } from '@/api/products'
 import { useProductList } from '@/api/queries/useProductList'
-import type { StockTransactionType } from '@/api/stock'
 import DeleteDialog from '@/components/product/DeleteDialog.vue'
 import FilterForm from '@/components/product/FilterForm.vue'
 import FormDialog from '@/components/product/FormDialog.vue'
 import ListTable from '@/components/product/ListTable.vue'
 import StockDialog from '@/components/product/StockDialog.vue'
-import { EMPTY_PRODUCT_FILTER } from '@/constants/product'
+import { EMPTY_PRODUCT_FILTER } from '@/lib/domain/product/constants'
+import type { StockTransactionType } from '@/lib/domain/stock/types'
 
 // What was last searched for; FilterForm holds what the inputs hold.
 const appliedFilter = ref<ProductFilter>({ ...EMPTY_PRODUCT_FILTER })

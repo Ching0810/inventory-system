@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ElTag } from 'element-plus'
 
-import type { StockStatus } from '@/api/products'
-import { STOCK_STATUS_LABEL } from '@/constants/stock-status'
+import { STOCK_STATUS_LABEL } from '@/lib/domain/stock/constants'
+import type { StockStatus } from '@/lib/domain/stock/types'
 
 const TAG_TYPE: Record<StockStatus, 'success' | 'warning' | 'danger'> = {
   NORMAL: 'success',

@@ -1,7 +1,4 @@
-import { request } from '@/api/http'
-
-/** Which way stock moves: as StockTransactionType names it in the backend. */
-export type StockTransactionType = 'IN' | 'OUT'
+import { request } from '@/lib/core/http'
 
 /** One movement of stock: `quantity` is always positive; the call gives the way. */
 export interface StockMovement {

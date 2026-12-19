@@ -13,12 +13,13 @@ import {
 } from 'element-plus'
 import { computed, reactive, ref, useTemplateRef } from 'vue'
 
-import { isApiError } from '@/api/http'
 import type { Product } from '@/api/products'
 import { useStockIn } from '@/api/queries/useStockIn'
 import { useStockOut } from '@/api/queries/useStockOut'
-import type { StockTransactionType } from '@/api/stock'
-import { PRODUCT_LIMITS } from '@/constants/product'
+import { isApiError } from '@/lib/core/http'
+import { PRODUCT_LIMITS } from '@/lib/domain/product/constants'
+import { getStockLimitError } from '@/lib/domain/stock/limits'
+import type { StockTransactionType } from '@/lib/domain/stock/types'
 
 // The product to move stock of, as the list shows it now: its stock is kept
 // up to date while the dialog is open. Null only while the dialog is closed.
@@ -35,20 +36,10 @@ const formRef = useTemplateRef<FormInstance>('stockForm')
 // Empty while the user clears the box; the rules then refuse to save.
 const form = reactive<{ quantity: number | undefined }>({ quantity: undefined })
 
-// The same limits as sp_stock_in / sp_stock_out, checked against the stock
-// the list shows, so most refusals never reach the backend.
+// Checked against the stock the list shows, so most refusals never reach the backend.
 const checkLimit: FormItemRule['validator'] = (_rule, value: number, callback) => {
-  const stock = props.product?.quantity ?? 0
-  if (props.type === 'OUT' && value > stock) {
-    return callback(new Error(`庫存不足，目前庫存為 ${stock}`))
-  }
-  const room = PRODUCT_LIMITS.STOCK_MAX - stock
-  if (props.type === 'IN' && value > room) {
-    return callback(
-      new Error(`入庫後將超過庫存上限 ${PRODUCT_LIMITS.STOCK_MAX}，最多可再入庫 ${room}`),
-    )
-  }
-  callback()
+  const error = getStockLimitError(props.type, props.product?.quantity ?? 0, value)
+  callback(error ? new Error(error) : undefined)
 }
 
 // On change as well as blur: the arrow buttons change the number without the
