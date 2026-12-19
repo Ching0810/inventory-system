@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ElTableColumn } from 'element-plus'
+import { ElTableColumn, ElTag } from 'element-plus'
 
 import type { StockTransaction } from '@/api/stock/types'
 import DataTable from '@/components/ui/DataTable.vue'
@@ -51,11 +51,22 @@ const transactionOf = (row: unknown) => row as StockTransaction
         </span>
       </template>
     </ElTableColumn>
-    <ElTableColumn
-      prop="productName"
-      label="商品名稱"
-      :min-width="isMobile ? MOBILE_MIN_WIDTH.name : 160"
-    />
+    <ElTableColumn label="商品名稱" :min-width="isMobile ? MOBILE_MIN_WIDTH.name : 160">
+      <template #default="{ row }">
+        {{ transactionOf(row).productName }}
+        <!-- Its movements stay in the history, but it is no longer in the
+             product list: say so, or it reads as a mistake. -->
+        <ElTag
+          v-if="transactionOf(row).productDeleted"
+          type="info"
+          size="small"
+          disable-transitions
+          class="deleted"
+        >
+          已刪除
+        </ElTag>
+      </template>
+    </ElTableColumn>
     <ElTableColumn
       label="類型"
       :width="isMobile ? undefined : 100"
@@ -77,6 +88,10 @@ const transactionOf = (row: unknown) => row as StockTransaction
 </template>
 
 <style scoped>
+.deleted {
+  margin-left: 6px;
+}
+
 /* The date above the time, each whole. */
 .stacked > span {
   display: block;

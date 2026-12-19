@@ -194,18 +194,19 @@ END;
 $$;
 
 -- The stock history, newest first: every product's, or one product's. A
--- deleted product's history is still shown, with its name.
+-- deleted product's history is still shown, with its name, and says so.
 CREATE FUNCTION fn_stock_transaction_list(p_product_id BIGINT DEFAULT NULL)
 RETURNS TABLE (
-    id           BIGINT,
-    product_id   BIGINT,
-    product_name VARCHAR,
-    type         VARCHAR,
-    quantity     INT,
-    created_at   TIMESTAMPTZ
+    id              BIGINT,
+    product_id      BIGINT,
+    product_name    VARCHAR,
+    product_deleted BOOLEAN,
+    type            VARCHAR,
+    quantity        INT,
+    created_at      TIMESTAMPTZ
 )
 LANGUAGE sql STABLE AS $$
-    SELECT t.id, t.product_id, p.name, t.type, t.quantity, t.created_at
+    SELECT t.id, t.product_id, p.name, p.deleted_at IS NOT NULL, t.type, t.quantity, t.created_at
     FROM stock_transaction t
     JOIN product p ON p.id = t.product_id
     WHERE p_product_id IS NULL OR t.product_id = p_product_id

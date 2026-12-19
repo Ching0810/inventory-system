@@ -19,6 +19,7 @@ public class StockRepository {
             rs.getLong("id"),
             rs.getLong("product_id"),
             rs.getString("product_name"),
+            rs.getBoolean("product_deleted"),
             StockTransactionType.valueOf(rs.getString("type")),
             rs.getInt("quantity"),
             rs.getObject("created_at", OffsetDateTime.class));

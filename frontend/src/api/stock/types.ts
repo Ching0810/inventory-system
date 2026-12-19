@@ -11,6 +11,8 @@ export interface StockTransaction {
   id: number
   productId: number
   productName: string
+  /** The product was deleted after this movement: it is gone from the list. */
+  productDeleted: boolean
   type: StockTransactionType
   quantity: number
   /** ISO 8601, in UTC. */
