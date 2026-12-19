@@ -33,9 +33,22 @@ interface FormState {
 const formRef = useTemplateRef<FormInstance>('productForm')
 const form = reactive<FormState>({ name: '', category: '', safetyStock: 0 })
 
+// The backend refuses < and > too; checked here so the user sees why.
+const NO_ANGLE_BRACKETS = {
+  pattern: PRODUCT_LIMITS.TEXT_PATTERN,
+  message: '不可包含 < 或 >',
+  trigger: 'blur',
+}
+
 const rules: FormRules<FormState> = {
-  name: [{ required: true, whitespace: true, message: '請輸入商品名稱', trigger: 'blur' }],
-  category: [{ required: true, whitespace: true, message: '請輸入分類', trigger: 'blur' }],
+  name: [
+    { required: true, whitespace: true, message: '請輸入商品名稱', trigger: 'blur' },
+    NO_ANGLE_BRACKETS,
+  ],
+  category: [
+    { required: true, whitespace: true, message: '請輸入分類', trigger: 'blur' },
+    NO_ANGLE_BRACKETS,
+  ],
   safetyStock: [{ required: true, message: '請輸入安全庫存', trigger: 'blur' }],
 }
 
