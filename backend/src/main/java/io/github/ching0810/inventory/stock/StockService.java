@@ -22,7 +22,7 @@ public class StockService {
         this.stock = stock;
     }
 
-    /** Refused with a 409 when the stock would go over 1000 (IV410, see ApiExceptionHandler). */
+    /** Refused with a 409 when the stock would go over ProductLimits.STOCK_MAX (IV410, see ApiExceptionHandler). */
     public void stockIn(long productId, int quantity) {
         stock.stockIn(productId, quantity);
     }
