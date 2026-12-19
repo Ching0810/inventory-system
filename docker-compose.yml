@@ -1,12 +1,14 @@
-# PostgreSQL for local development.
+# The whole system: PostgreSQL, the backend and the frontend.
 #
-#   docker compose up -d
+#   docker compose up -d --build
+#
+# then open http://localhost:3000.
 #
 # On its first start, with an empty volume, Postgres runs the SQL files in
 # DB/ in name order: schema, then procedures, then seed data. To run them
 # again from scratch, drop the volume:
 #
-#   docker compose down -v && docker compose up -d
+#   docker compose down -v && docker compose up -d --build
 services:
   postgres:
     image: postgres:16
@@ -26,6 +28,27 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  backend:
+    build: ./backend
+    container_name: inventory-backend
+    restart: unless-stopped
+    environment:
+      # Postgres by its service name, as seen from inside this network.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/inventory
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # The built page, served by nginx, which forwards /api to the backend.
+  frontend:
+    build: ./frontend
+    container_name: inventory-frontend
+    restart: unless-stopped
+    ports:
+      - '3000:80'
+    depends_on:
+      - backend
 
 volumes:
   inventory-pgdata:
