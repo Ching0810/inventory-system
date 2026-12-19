@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { hashKey } from '@tanstack/vue-query'
 import { ElButton, ElCard } from 'element-plus'
-import { computed, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
 
 import type { Product, ProductFilter } from '@/api/products'
 import { useProductList } from '@/api/queries/useProductList'
@@ -47,14 +47,6 @@ const openDeleteDialog = (product: Product) => {
 const openStockDialog = (product: Product, type: StockTransactionType) => {
   Object.assign(stockDialog, { open: true, product, type })
 }
-
-// The stock dialog checks quantities against the product's stock: it gets
-// the row as the list holds it now, so a list fetched again (after a refused
-// movement, say) gives it the new stock. The row as opened stands in if the
-// product has left the list.
-const stockProduct = computed(
-  () => products.value?.find(({ id }) => id === stockDialog.product?.id) ?? stockDialog.product,
-)
 </script>
 
 <template>
@@ -78,7 +70,11 @@ const stockProduct = computed(
 
   <FormDialog v-model:open="formDialog.open" :product="formDialog.product" />
   <DeleteDialog v-model:open="deleteDialog.open" :product="deleteDialog.product" />
-  <StockDialog v-model:open="stockDialog.open" :type="stockDialog.type" :product="stockProduct" />
+  <StockDialog
+    v-model:open="stockDialog.open"
+    :type="stockDialog.type"
+    :product="stockDialog.product"
+  />
 </template>
 
 <style scoped>

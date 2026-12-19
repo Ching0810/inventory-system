@@ -7,7 +7,6 @@ import {
   ElInputNumber,
   ElMessage,
   type FormInstance,
-  type FormItemRule,
   type FormRules,
   vLoading,
 } from 'element-plus'
@@ -18,11 +17,9 @@ import { useStockIn } from '@/api/queries/useStockIn'
 import { useStockOut } from '@/api/queries/useStockOut'
 import { isApiError } from '@/lib/core/http'
 import { PRODUCT_LIMITS } from '@/lib/domain/product/constants'
-import { getStockLimitError } from '@/lib/domain/stock/limits'
 import type { StockTransactionType } from '@/lib/domain/stock/types'
 
-// The product to move stock of, as the list shows it now: its stock is kept
-// up to date while the dialog is open. Null only while the dialog is closed.
+// The product to move stock of; null only while the dialog is closed.
 const props = defineProps<{ product: Product | null; type: StockTransactionType }>()
 const open = defineModel<boolean>('open', { required: true })
 
@@ -36,19 +33,13 @@ const formRef = useTemplateRef<FormInstance>('stockForm')
 // Empty while the user clears the box; the rules then refuse to save.
 const form = reactive<{ quantity: number | undefined }>({ quantity: undefined })
 
-// Checked against the stock the list shows, so most refusals never reach the backend.
-const checkLimit: FormItemRule['validator'] = (_rule, value: number, callback) => {
-  const error = getStockLimitError(props.type, props.product?.quantity ?? 0, value)
-  callback(error ? new Error(error) : undefined)
-}
-
-// On change as well as blur: the arrow buttons change the number without the
-// box losing focus, and an error should go as soon as the number is right.
+// Only the form of the number is checked here (the box keeps it a whole
+// number from 1 to the stock limit). Whether the stock allows it, only the
+// procedure can tell, under its row lock: a refusal comes back as a 409.
+// On change as well as blur: the arrow buttons set a number without the box
+// losing focus, and the error should go as soon as there is one.
 const rules: FormRules<typeof form> = {
-  quantity: [
-    { required: true, message: '請輸入數量', trigger: ['blur', 'change'] },
-    { validator: checkLimit, trigger: ['blur', 'change'] },
-  ],
+  quantity: [{ required: true, message: '請輸入數量', trigger: ['blur', 'change'] }],
 }
 
 const stockIn = useStockIn()
@@ -71,11 +62,9 @@ const submit = async () => {
     open.value = false
   } catch (error) {
     // The query client has already logged the failure and told the user.
-    // A 404: the product is gone, nothing to retry. A 409: the stock changed
-    // meanwhile; the list has been fetched again by now, so checking again
-    // shows the limit by the current stock. Otherwise, stay open to retry.
+    // A 404: the product is gone, nothing to retry. Otherwise (a 409 among
+    // them) the dialog stays open, to change the quantity or try again.
     if (isApiError(error, 404)) open.value = false
-    else if (isApiError(error, 409)) formRef.value?.validateField('quantity').catch(() => {})
   } finally {
     submitting.value = false
   }
