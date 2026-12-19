@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Plus } from '@element-plus/icons-vue'
 import { hashKey } from '@tanstack/vue-query'
 import { ElButton, ElCard } from 'element-plus'
 import { reactive, ref } from 'vue'
@@ -60,12 +61,8 @@ const chosenProduct = () => actionDrawer.product as Product
 </script>
 
 <template>
-  <ElCard shadow="never">
+  <ElCard shadow="never" class="list">
     <FilterForm @search="search" />
-
-    <div class="toolbar">
-      <ElButton type="primary" @click="openFormDialog(null)">新增商品</ElButton>
-    </div>
 
     <ListTable
       :products="products"
@@ -78,6 +75,17 @@ const chosenProduct = () => actionDrawer.product as Product
       @delete="openDeleteDialog"
     />
   </ElCard>
+
+  <!-- Stays in the corner however far the list scrolls. Icon only, so it is
+       named for screen readers. -->
+  <ElButton
+    type="primary"
+    circle
+    :icon="Plus"
+    aria-label="新增商品"
+    class="add"
+    @click="openFormDialog(null)"
+  />
 
   <ActionDrawer
     v-model:open="actionDrawer.open"
@@ -96,7 +104,19 @@ const chosenProduct = () => actionDrawer.product as Product
 </template>
 
 <style scoped>
-.toolbar {
-  margin-bottom: 12px;
+/* Room below the list, so the add button never covers its last row. */
+.list {
+  margin-bottom: 72px;
+}
+
+.add {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10;
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+  box-shadow: var(--el-box-shadow);
 }
 </style>
