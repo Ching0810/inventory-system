@@ -1,20 +1,15 @@
 <script setup lang="ts">
-import { ElCard, ElTable, ElTableColumn, vLoading } from 'element-plus'
-import { computed } from 'vue'
+import { ElCard, ElTableColumn } from 'element-plus'
 
 import { useStockTransactionList } from '@/api/queries/useStockTransactionList'
 import type { StockTransaction } from '@/api/stock'
-import LoadError from '@/components/ui/LoadError.vue'
-import TableSkeleton from '@/components/ui/TableSkeleton.vue'
+import DataTable from '@/components/ui/DataTable.vue'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { STOCK_TRANSACTION_TYPE_LABEL } from '@/lib/domain/stock/constants'
 import { formatTransactionTime } from '@/lib/domain/stock/formatter'
 
 const { data: transactions, isError, isFetching, refetch } = useStockTransactionList()
 
-// On a phone the date and time go on two lines, and the columns share the
-// width by their minimums (wide enough for each header and value on one
-// line), so the table fits the screen and no one column takes all the room.
 const isMobile = useIsMobile()
 const MOBILE_MIN_WIDTH = { time: 100, name: 84, type: 60, quantity: 56 }
 
@@ -23,7 +18,6 @@ const SKELETON_COLUMNS = {
   desktop: ['200px', 'minmax(160px, 1fr)', '100px', '110px'],
   mobile: Object.values(MOBILE_MIN_WIDTH).map((width) => `minmax(${width}px, ${width}fr)`),
 }
-const skeletonColumns = computed(() => SKELETON_COLUMNS[isMobile.value ? 'mobile' : 'desktop'])
 
 // Element Plus types a column slot's row loosely, not by the table's data.
 const transactionOf = (row: unknown) => row as StockTransaction
@@ -31,10 +25,14 @@ const transactionOf = (row: unknown) => row as StockTransaction
 
 <template>
   <ElCard shadow="never">
-    <!-- As on the products page: a failed load shows the error, not an empty table. -->
-    <LoadError v-if="isError && !isFetching" @retry="refetch()" />
-    <TableSkeleton v-else-if="!transactions" :columns="skeletonColumns" />
-    <ElTable v-else v-loading="isFetching" :data="transactions" row-key="id" border>
+    <DataTable
+      :data="transactions"
+      :fetching="isFetching"
+      :failed="isError"
+      :skeleton-columns="SKELETON_COLUMNS"
+      row-key="id"
+      @retry="refetch()"
+    >
       <ElTableColumn
         label="時間"
         :width="isMobile ? undefined : 200"
@@ -70,7 +68,7 @@ const transactionOf = (row: unknown) => row as StockTransaction
         :min-width="isMobile ? MOBILE_MIN_WIDTH.quantity : undefined"
         align="right"
       />
-    </ElTable>
+    </DataTable>
   </ElCard>
 </template>
 

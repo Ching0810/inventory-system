@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { ElButton, ElTable, ElTableColumn, vLoading } from 'element-plus'
-import { computed } from 'vue'
+import { ElButton, ElTableColumn } from 'element-plus'
 
 import type { Product } from '@/api/products'
 import StatusTag from '@/components/product/StatusTag.vue'
-import LoadError from '@/components/ui/LoadError.vue'
-import TableSkeleton from '@/components/ui/TableSkeleton.vue'
+import DataTable from '@/components/ui/DataTable.vue'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import type { StockTransactionType } from '@/lib/domain/stock/types'
 
@@ -34,8 +32,6 @@ const SKELETON_COLUMNS = {
   desktop: ['80px', 'minmax(160px, 4fr)', 'minmax(120px, 3fr)', '110px', '110px', '120px', '220px'],
   mobile: ['minmax(100px, 25fr)', 'minmax(88px, 22fr)', 'minmax(96px, 24fr)'],
 }
-const skeletonColumns = computed(() => SKELETON_COLUMNS[isMobile.value ? 'mobile' : 'desktop'])
-
 const selectRow = (row: unknown) => {
   if (isMobile.value) emit('select', productOf(row))
 }
@@ -45,19 +41,14 @@ const productOf = (row: unknown) => row as Product
 </script>
 
 <template>
-  <!-- A failed load shows the error rather than an empty table, which would
-       read as "no products". -->
-  <LoadError v-if="failed && !fetching" @retry="emit('retry')" />
-  <!-- Nothing to show yet: the first load, or a retry when no list has
-       loaded before. Otherwise the last list stays, masked, while loading. -->
-  <TableSkeleton v-else-if="!products" :columns="skeletonColumns" />
-  <ElTable
-    v-else
-    v-loading="fetching"
+  <DataTable
     :data="products"
+    :fetching="fetching"
+    :failed="failed"
+    :skeleton-columns="SKELETON_COLUMNS"
     row-key="id"
-    border
     :class="{ tappable: isMobile }"
+    @retry="emit('retry')"
     @row-click="selectRow"
   >
     <ElTableColumn v-if="!isMobile" prop="id" label="編號" width="80" align="right" />
@@ -93,7 +84,7 @@ const productOf = (row: unknown) => row as Product
         <ElButton link type="danger" @click="emit('delete', productOf(row))">刪除</ElButton>
       </template>
     </ElTableColumn>
-  </ElTable>
+  </DataTable>
 </template>
 
 <style scoped>
