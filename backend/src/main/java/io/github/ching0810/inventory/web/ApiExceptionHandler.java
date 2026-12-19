@@ -1,4 +1,4 @@
-package io.github.ching0810.inventory.common;
+package io.github.ching0810.inventory.web;
 
 import java.sql.SQLException;
 
