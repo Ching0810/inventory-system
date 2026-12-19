@@ -3,8 +3,8 @@ import { ElButton, ElTable, ElTableColumn, vLoading } from 'element-plus'
 
 import type { Product } from '@/api/products'
 import StatusTag from '@/components/product/StatusTag.vue'
-import TableSkeleton from '@/components/product/TableSkeleton.vue'
 import LoadError from '@/components/ui/LoadError.vue'
+import TableSkeleton from '@/components/ui/TableSkeleton.vue'
 import type { StockTransactionType } from '@/lib/domain/stock/types'
 
 // The list as the query holds it: undefined until one has loaded.
@@ -18,6 +18,17 @@ const emit = defineEmits<{
   delete: [product: Product]
 }>()
 
+// The table's columns below, as the skeleton lays them out.
+const SKELETON_COLUMNS = [
+  '80px',
+  'minmax(160px, 4fr)',
+  'minmax(120px, 3fr)',
+  '110px',
+  '110px',
+  '120px',
+  '220px',
+]
+
 // Element Plus types a column slot's row loosely, not by the table's data.
 const productOf = (row: unknown) => row as Product
 </script>
@@ -28,7 +39,7 @@ const productOf = (row: unknown) => row as Product
   <LoadError v-if="failed && !fetching" @retry="emit('retry')" />
   <!-- Nothing to show yet: the first load, or a retry when no list has
        loaded before. Otherwise the last list stays, masked, while loading. -->
-  <TableSkeleton v-else-if="!products" />
+  <TableSkeleton v-else-if="!products" :columns="SKELETON_COLUMNS" />
   <ElTable v-else v-loading="fetching" :data="products" row-key="id" border>
     <ElTableColumn prop="id" label="編號" width="80" align="right" />
     <ElTableColumn prop="name" label="商品名稱" min-width="160" />

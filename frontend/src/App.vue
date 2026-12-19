@@ -1,6 +1,9 @@
 <script setup lang="ts">
-import { ElConfigProvider, ElContainer, ElHeader, ElMain } from 'element-plus'
+import { ElConfigProvider, ElContainer, ElHeader, ElMain, ElMenu, ElMenuItem } from 'element-plus'
 import zhTw from 'element-plus/es/locale/lang/zh-tw'
+import { useRoute } from 'vue-router'
+
+const route = useRoute()
 </script>
 
 <template>
@@ -9,6 +12,11 @@ import zhTw from 'element-plus/es/locale/lang/zh-tw'
     <ElContainer class="layout">
       <ElHeader class="header">
         <h1 class="title">商品庫存管理系統</h1>
+        <!-- router: each item's index is the path it opens. -->
+        <ElMenu mode="horizontal" router :default-active="route.path" :ellipsis="false" class="nav">
+          <ElMenuItem index="/products">商品管理</ElMenuItem>
+          <ElMenuItem index="/stock-transactions">庫存異動紀錄</ElMenuItem>
+        </ElMenu>
       </ElHeader>
       <ElMain>
         <RouterView />
@@ -31,14 +39,20 @@ body {
 
 .header {
   display: flex;
+  gap: 0;
   align-items: center;
   background: var(--el-bg-color);
   border-bottom: 1px solid var(--el-border-color-light);
 }
 
 .title {
-  margin: 0;
+  margin: 0 32px 0 0;
   font-size: 20px;
   color: var(--el-text-color-primary);
+}
+
+.nav {
+  height: 100%;
+  border-bottom: none;
 }
 </style>

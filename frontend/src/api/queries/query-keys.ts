@@ -8,3 +8,7 @@ export const productKeys = {
   all: ['products'] as const,
   list: (filter: ProductFilter) => [...productKeys.all, 'list', filter] as const,
 }
+
+export const stockTransactionKeys = {
+  all: ['stock-transactions'] as const,
+}
