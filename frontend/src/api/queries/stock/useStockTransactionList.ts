@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/vue-query'
 
 import { stockTransactionKeys } from '@/api/queries/query-keys'
-import { listStockTransactions } from '@/api/stock'
+import listStockTransactions from '@/api/stock/transaction-list'
 
 /**
  * The stock history. Fetched afresh each time its page opens (TanStack's

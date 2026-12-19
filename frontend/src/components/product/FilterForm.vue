@@ -2,7 +2,7 @@
 import { ElButton, ElForm, ElFormItem, ElInput, ElOption, ElSelect } from 'element-plus'
 import { reactive } from 'vue'
 
-import type { ProductFilter } from '@/api/products'
+import type { ProductFilter } from '@/api/product/types'
 import { EMPTY_PRODUCT_FILTER } from '@/lib/domain/product/constants'
 import { STOCK_STATUS_LABEL } from '@/lib/domain/stock/constants'
 

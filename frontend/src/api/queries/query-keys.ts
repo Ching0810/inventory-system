@@ -1,4 +1,4 @@
-import type { ProductFilter } from '@/api/products'
+import type { ProductFilter } from '@/api/product/types'
 
 /**
  * Every query key in one place, so a write can mark stale exactly what it

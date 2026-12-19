@@ -1,7 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/vue-query'
 import { computed, type MaybeRefOrGetter, toValue } from 'vue'
 
-import { listProducts, type ProductFilter } from '@/api/products'
+import listProducts from '@/api/product/list'
+import type { ProductFilter } from '@/api/product/types'
 import { productKeys } from '@/api/queries/query-keys'
 
 /**

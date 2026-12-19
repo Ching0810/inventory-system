@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElTableColumn } from 'element-plus'
 
-import type { StockTransaction } from '@/api/stock'
+import type { StockTransaction } from '@/api/stock/types'
 import DataTable from '@/components/ui/DataTable.vue'
 import { useIsMobile } from '@/hooks/useIsMobile'
 import { STOCK_TRANSACTION_TYPE_LABEL } from '@/lib/domain/stock/constants'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElButton, ElDescriptions, ElDescriptionsItem, ElDrawer } from 'element-plus'
 
-import type { Product } from '@/api/products'
+import type { Product } from '@/api/product/types'
 import StatusTag from '@/components/product/StatusTag.vue'
 import type { StockTransactionType } from '@/lib/domain/stock/types'
 

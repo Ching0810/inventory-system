@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElButton, ElTableColumn } from 'element-plus'
 
-import type { Product } from '@/api/products'
+import type { Product } from '@/api/product/types'
 import StatusTag from '@/components/product/StatusTag.vue'
 import DataTable from '@/components/ui/DataTable.vue'
 import { useIsMobile } from '@/hooks/useIsMobile'

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ElCard } from 'element-plus'
 
-import { useStockTransactionList } from '@/api/queries/useStockTransactionList'
+import { useStockTransactionList } from '@/api/queries/stock/useStockTransactionList'
 import ListTable from '@/components/stock-transaction/ListTable.vue'
 
 const { data: transactions, isError, isFetching, refetch } = useStockTransactionList()

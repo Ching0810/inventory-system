@@ -2,8 +2,8 @@
 import { ElButton, ElMessage, vLoading } from 'element-plus'
 import { ref } from 'vue'
 
-import type { Product } from '@/api/products'
-import { useDeleteProduct } from '@/api/queries/useDeleteProduct'
+import type { Product } from '@/api/product/types'
+import { useDeleteProduct } from '@/api/queries/product/useDeleteProduct'
 import ResponsiveDialog from '@/components/ui/ResponsiveDialog.vue'
 import { isApiError } from '@/lib/core/http'
 

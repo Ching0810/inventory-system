@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
 
-import { createProduct } from '@/api/products'
+import createProduct from '@/api/product/create'
 import { productKeys } from '@/api/queries/query-keys'
 
 export function useCreateProduct() {

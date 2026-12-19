@@ -12,9 +12,9 @@ import {
 } from 'element-plus'
 import { reactive, ref, useTemplateRef } from 'vue'
 
-import type { Product, ProductInput } from '@/api/products'
-import { useCreateProduct } from '@/api/queries/useCreateProduct'
-import { useUpdateProduct } from '@/api/queries/useUpdateProduct'
+import type { Product, ProductInput } from '@/api/product/types'
+import { useCreateProduct } from '@/api/queries/product/useCreateProduct'
+import { useUpdateProduct } from '@/api/queries/product/useUpdateProduct'
 import ResponsiveDialog from '@/components/ui/ResponsiveDialog.vue'
 import { isApiError } from '@/lib/core/http'
 import { PRODUCT_LIMITS } from '@/lib/domain/product/constants'

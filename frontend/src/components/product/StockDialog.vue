@@ -11,9 +11,9 @@ import {
 } from 'element-plus'
 import { computed, reactive, ref, useTemplateRef } from 'vue'
 
-import type { Product } from '@/api/products'
-import { useStockIn } from '@/api/queries/useStockIn'
-import { useStockOut } from '@/api/queries/useStockOut'
+import type { Product } from '@/api/product/types'
+import { useStockIn } from '@/api/queries/stock/useStockIn'
+import { useStockOut } from '@/api/queries/stock/useStockOut'
 import ResponsiveDialog from '@/components/ui/ResponsiveDialog.vue'
 import { isApiError } from '@/lib/core/http'
 import { PRODUCT_LIMITS } from '@/lib/domain/product/constants'
